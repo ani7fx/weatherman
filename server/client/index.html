@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Trip Weather & Air Quality</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="app">
+    <h1>Trip Weather & Air Quality</h1>
+
+    <form @submit.prevent="search">
+      <input v-model="city" placeholder="Enter city (e.g., Dublin)" />
+      <button :disabled="loading || !city">Check</button>
+    </form>
+
+    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="loading">Fetching forecast…</p>
+
+    <section v-if="data && !loading">
+      <h2>{{ data.city }}</h2>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Umbrella?</h3>
+          <p v-if="data.advice.bringUmbrella">Yes — rain expected.</p>
+          <p v-else>No rain expected.</p>
+        </div>
+        <div class="card">
+          <h3>Temperature</h3>
+          <p><strong>{{ data.advice.tempBand || '—' }}</strong>
+            <small v-if="data.advice.tempBandBasis"> ({{ data.advice.tempBandBasis.min }}–{{ data.advice.tempBandBasis.max }} °C)</small>
+          </p>
+        </div>
+        <div class="card" v-if="data.pollution">
+          <h3>Air Quality</h3>
+          <p>AQI: {{ data.pollution.aqi }} — {{ data.pollution.status }}</p>
+          <ul v-if="data.pollution.elevated && data.pollution.elevated.length">
+            <li v-for="p in data.pollution.elevated" :key="p.pollutant">
+              {{ p.pollutant }}: {{ p.value }} {{ p.unit }} ({{ p.category }}) — {{ p.healthNote }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="summary">
+        <thead>
+          <tr><th>Date</th><th>Avg Temp (°C)</th><th>Max Wind (m/s)</th><th>Rain (mm)</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="d in data.days" :key="d.date">
+            <td>{{ d.date }}</td>
+            <td>{{ d.avgTempC }}</td>
+            <td>{{ d.maxWindMs }}</td>
+            <td>{{ d.rainMm }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
