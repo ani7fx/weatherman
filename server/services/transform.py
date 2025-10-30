@@ -2,7 +2,7 @@ from collections import defaultdict
 from statistics import mean
 
 def summarize_three_days(forecast_json):
-    # forecast_json["list"] is 3-hourly entries; group by date (YYYY-MM-DD)
+    # group by date (YYYY-MM-DD)
     buckets = defaultdict(list)
     for item in forecast_json.get("list", []):
         date = item["dt_txt"][:10]  # "YYYY-MM-DD"
@@ -28,7 +28,7 @@ def summarize_three_days(forecast_json):
 def make_advice(days):
     # Umbrella if any rain > 0 across 3 days
     bring = any((d.get("rainMm") or 0) > 0 for d in days)
-    # Determine band from overall min/max temps seen
+    # get temperature band from overall min/max temps seen
     temps = [d["avgTempC"] for d in days if d["avgTempC"] is not None]
     if temps:
         tmin, tmax = min(temps), max(temps)

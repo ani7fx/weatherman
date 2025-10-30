@@ -16,7 +16,7 @@ def fetch_forecast_by_city(city):
     # 5-day / 3-hour forecast
     url = f"{BASE}/forecast"
     data = _get(url, {"q": city})
-    # Expect keys: city:{coord, name, country}, list:[{dt_txt, main, wind, rain, ...}]
+    # keys: city:{coord, name, country}, list:[{dt_txt, main, wind, rain, ...}]
     return data
 
 def fetch_air_pollution_by_coords(lat, lon):
